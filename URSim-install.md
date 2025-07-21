@@ -63,3 +63,15 @@ sudo groupadd docker
 sudo usermod -aG docker $USER
 ```
 * log out and log in for group membership to take effect 
+
+## Setup URSim
+following [UR docs](https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/doc/ur_client_library/doc/setup/ursim_docker.html), more details: [UR Docker docs](https://hub.docker.com/r/universalrobots/ursim_e-series)
+* start 
+```
+docker run --rm -it -e ROBOT_MODEL=UR10 -p 5900:5900 -p 6080:6080 --name ursim universalrobots/ursim_e-series
+```
+
+```
+ros2 run ur_client_library start_ursim.sh
+ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101
+```
