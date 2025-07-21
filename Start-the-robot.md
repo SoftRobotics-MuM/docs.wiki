@@ -1,1 +1,18 @@
-s
+# Start the Driver
+* Start the driver with the physical robot:
+```
+ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true
+```
+After starting the launch file start the external_control URCap program from the pendant and switch to external control mode.
+> [!NOTE]
+> This driver always has to run on the PC connected directly with the robot.
+* Start the driver with URSim (following [UR docs](https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/doc/ur_robot_driver/ur_robot_driver/doc/usage/simulation.html#usage-with-official-ur-simulator))
+first start URSim
+```
+ros2 run ur_client_library start_ursim.sh -m ur10e
+```
+the GUI of the simulator can then be accessed by opening [http://192.168.56.101:6080/vnc.html](http://192.168.56.101:6080/vnc.html) in a browser.
+then start the driver:
+```
+ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true
+```
