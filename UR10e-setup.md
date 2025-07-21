@@ -22,7 +22,7 @@ Only required for robot and PC directly connected to the robot
 * [Network Setup](https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/doc/ur_client_library/doc/setup/network_setup.html#network-setup)
 
 ### Robot
-´´´
+```
 IP address: 192.168.56.101
 Subnet mask: 255.255.255.0
 Default gateway: 192.168.56.1
@@ -30,7 +30,7 @@ Preferred DNS server: 192.168.56.1
 Alternative DNS server: 0.0.0.0
 ```
 ### Remote PC
-´´´
+```
 IPv4
 Manual
 Address: 192.168.56.1
@@ -38,13 +38,13 @@ Netmask: 255.255.255.0
 ```
 
 ### Verify that the connection between robot and PC works
-´´´
+```
 ping 192.168.56.101
 PING 192.168.56.101 (192.168.56.101) 56(84) bytes of data.
 64 bytes from 192.168.56.101: icmp_seq=1 ttl=64 time=0.037 ms
 ```
 # Extract calibration information
-´´´
+```
 $ ros2 launch ur_calibration calibration_correction.launch.py \
 robot_ip:=192.168.56.101 target_filename:="${HOME}/my_robot_calibration.yaml"
 ```
