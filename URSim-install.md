@@ -32,3 +32,34 @@ sudo apt-get update
 ```
 sudo apt-get install docker-ce docker-ce-cli containerd.io
 ```
+
+### start and enable Docker
+* start Docker
+```
+sudo systemctl start docker
+```
+* autostart Docker at boot
+```
+sudo systemctl enable docker
+```
+
+### verify installation
+* check Docker version
+```
+sudo docker --version
+```
+* run a test container
+```
+sudo docker run hello-world
+```
+
+### manage Docker as non-root user
+* create the docker group if it does not exist (it most likely does)
+```
+sudo groupadd docker
+```
+* add current user to the group
+```
+sudo usermod -aG docker $USER
+```
+* log out and log in for group membership to take effect 
