@@ -44,5 +44,10 @@ ping 192.168.56.101
 PING 192.168.56.101 (192.168.56.101) 56(84) bytes of data.
 64 bytes from 192.168.56.101: icmp_seq=1 ttl=64 time=0.037 ms
 ´´´
-
-
+# Extract calibration information
+```
+$ ros2 launch ur_calibration calibration_correction.launch.py \
+robot_ip:=192.168.56.101 target_filename:="${HOME}/my_robot_calibration.yaml"
+´´´
+> [!NOTE]
+> The robot must be powered on (can be idle) before executing this script.
