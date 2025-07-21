@@ -1,1 +1,5 @@
-Welcome to the docs wiki!
+
+
+```
+sudo apt-get install
+```
