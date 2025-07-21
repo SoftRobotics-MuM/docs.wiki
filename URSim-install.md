@@ -1,6 +1,6 @@
 
 ## Install Docker engine
-following [UR Tutorials](https://docs.universal-robots.com/tutorials/ps5-urcap-tutorials/dev-env-setup/docker-setup.html)
+following [UR tutorial](https://docs.universal-robots.com/tutorials/ps5-urcap-tutorials/dev-env-setup/docker-setup.html)
 ### uninstall old versions of Docker engine
 ```
 sudo apt-get remove docker docker-engine docker.io containerd runc
