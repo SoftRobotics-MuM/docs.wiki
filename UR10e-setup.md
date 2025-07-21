@@ -70,5 +70,5 @@ ros2 run ur_client_library start_ursim.sh -m ur10e
 the GUI of the simulator can then be accessed by opening [http://192.168.56.101:6080/vnc.html](http://192.168.56.101:6080/vnc.html) in a browser.
 then start the driver:
 ```
-ros2 launch ur_robot_driver ur_control.launch.py ur_type:=<ur_type> robot_ip:=192.168.56.101 launch_rviz:=true
+ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true
 ```
