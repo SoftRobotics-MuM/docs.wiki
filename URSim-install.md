@@ -78,5 +78,6 @@ In case the container is already running stop it first:
 ```
 docker stop /ursim
 ```
+```
 ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101
 ```
