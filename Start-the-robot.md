@@ -3,7 +3,7 @@
 ```
 ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true
 ```
-After starting the launch file start the external_control URCap program from the pendant and switch to external control mode.
+After starting the launch file start the external_control URCap program from the teach-pedant and switch to external control mode.
 > [!NOTE]
 > This driver always has to run on the PC connected directly with the robot.
 * start the scaled joint trajectory tracking control example
@@ -11,6 +11,12 @@ After starting the launch file start the external_control URCap program from the
 ros2 launch ur_robot_driver test_scaled_joint_trajectory_controller.launch.py
 ```
 
+
+
+# controllers:
+https://github.com/ros-controls/ros2_controllers/blob/master/ros2_controllers_test_nodes/ros2_controllers_test_nodes/publisher_joint_trajectory_controller.py
+
+https://github.com/UniversalRobots/Universal_Robots_ROS2_Driver/blob/main/ur_robot_driver/launch/test_scaled_joint_trajectory_controller.launch.py
 
 * Start the driver with URSim (following [UR docs](https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/doc/ur_robot_driver/ur_robot_driver/doc/usage/simulation.html#usage-with-official-ur-simulator))
 first start URSim
