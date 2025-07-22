@@ -72,6 +72,11 @@ docker run --rm -it -e ROBOT_MODEL=UR10 -p 5900:5900 -p 6080:6080 --name ursim u
 ```
 
 ```
-ros2 run -m ur10e ur_client_library start_ursim.sh
+ros2 run ur_client_library start_ursim.sh -m ur10e
+```
+In case the container is already running stop it first:
+```
+docker stop /ursim
+```
 ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101
 ```
