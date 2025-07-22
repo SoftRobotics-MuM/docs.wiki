@@ -20,6 +20,7 @@ Only required for robot and PC directly connected to the robot
 * [Robot setup](https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/doc/ur_client_library/doc/setup/robot_setup.html#robot-setup) Follow the PolyScope 5 version
 
 * [Network Setup](https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/doc/ur_client_library/doc/setup/network_setup.html#network-setup)
+* Download URCaps from [URCaps](https://github.com/UniversalRobots/Universal_Robots_ExternalControl_URCap/releases)
 
 ### Robot
 ```
