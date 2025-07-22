@@ -1,6 +1,8 @@
 
 ## Install Docker engine
-following [UR tutorial](https://docs.universal-robots.com/tutorials/ps5-urcap-tutorials/dev-env-setup/docker-setup.html)
+following [UR tutorial](https://docs.universal-robots.com/tutorials/ps5-urcap-tutorials/dev-env-setup/docker-setup.html),
+[UR docs](https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/doc/ur_robot_driver/ur_robot_driver/doc/usage/simulation.html#usage-with-official-ur-simulator),
+[UR docs](https://docs.universal-robots.com/Universal_Robots_ROS2_Documentation/doc/ur_client_library/doc/setup/ursim_docker.html)
 ### uninstall old versions of Docker engine
 ```
 sudo apt-get remove docker docker-engine docker.io containerd runc
