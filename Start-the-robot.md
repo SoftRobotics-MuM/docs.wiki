@@ -33,3 +33,10 @@ ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.16
 ```
 ros2 run plotjuggler plotjuggler
 ```
+
+# Motion capture
+* start VRPN stream on motion capture PC
+* start ROS2 VRPN mocap bridge
+```
+ros2 launch vrpn_mocap client.launch.yaml server:=134.28.27.106 port:=3883
+``
