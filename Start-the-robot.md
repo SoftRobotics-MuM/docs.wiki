@@ -1,11 +1,15 @@
 # Start the Driver
-* Start the driver with the physical robot:
+* Start the teach-pedant
+* On the teach-pedant: Power on the robot -> start the robot -> press Exit
+* On the PC: Start the driver with the physical robot:
 ```
 ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true
 ```
-After starting the launch file start the external_control URCap program from the teach-pedant and switch to external control mode.
 > [!NOTE]
 > This driver always has to run on the PC connected directly with the robot.
+
+* On the teach-pedant: Go to Program -> Open -> Program -> select "external_control.urp" -> press Open
+* switch to external control mode
 * start the scaled joint trajectory tracking control example
 ```
 ros2 launch ur_robot_driver test_scaled_joint_trajectory_controller.launch.py
