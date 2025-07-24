@@ -9,7 +9,11 @@ ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.16
 > This driver always has to run on the PC connected directly with the robot.
 
 * On the teach-pedant: Go to Program -> Open -> Program -> select "external_control.urp" -> press Open
-* switch to remote control mode
+* On the teach-pedant: Switch to remote control mode
+> [!NOTE]
+> Control of the robot via the teach-pedant is only possible in local control mode. If e.g. the "external_control.urp" has to be restarted first switch back to local control mode.
+
+
 * start the scaled joint trajectory tracking control example
 ```
 ros2 launch ur_robot_driver test_scaled_joint_trajectory_controller.launch.py
