@@ -34,3 +34,7 @@ add user to the docker group
 ```
 sudo usermod -aG docker $USER
 ```
+log in into the docker group (alternatively log out and log back in)
+```
+newgrp docker
+```
