@@ -37,6 +37,22 @@ Manual
 Address: 192.168.56.1
 Netmask: 255.255.255.0
 ```
+## If there are issues with the setup above try:
+### Robot
+```
+IP address: 192.168.57.101
+Subnet mask: 255.255.255.0
+Default gateway: 192.168.57.1
+Preferred DNS server: 192.168.56.1
+Alternative DNS server: 0.0.0.0
+```
+### Remote PC
+```
+IPv4
+Manual
+Address: 192.168.57.1
+Netmask: 255.255.255.0
+```
 
 ### Verify that the connection between robot and PC works
 ```
