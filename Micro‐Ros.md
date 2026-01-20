@@ -62,3 +62,26 @@ ros2 topic pub /teensy_hub/servo_pos soro_msgs/msg/ServoCommands "{servo_micros:
 ```
 ros2 topic pub /teensy_hub/servo_pos soro_msgs/msg/ServoCommands "{servo_micros: [15100, 15200, 15300, 15400, 15500, 15600, 15700, 15800, 15900, 15100, 15110, 15120]}"
 ```
+
+### troubleshooting:
+## Fix ERROR:colcon.colcon_cmake.task.cmake.build:Could not find a shell extension for the command environment Failed <<< ament_cmake_python [0.02s, exited with code 1]
+* clean everything:
+```
+pio run --target clean
+rm -rf .pio/libdeps/
+rm -rf ~/.micro_ros_dev
+```
+
+* update extensions
+```
+sudo apt update
+sudo apt install python3-colcon-common-extensions python3-pip
+pip3 install -U setuptools
+```
+
+*Force-rebuild micro-ROS dev deps
+```
+cd .pio/libdeps/teensy41_eth/micro_ros_platformio
+rm -rf build/ install/ log/
+pio run
+```
