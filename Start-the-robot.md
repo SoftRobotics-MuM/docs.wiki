@@ -48,3 +48,22 @@ ros2 run plotjuggler plotjuggler
 ```
 ros2 launch vrpn_mocap client.launch.yaml server:=134.28.27.106 port:=3883
 ```
+
+
+
+# some test
+```
+ros2 run ur_client_library start_ursim.sh -m ur10e
+```
+* connect to VNC 
+* power on the robot (in VNC, to normal mode)
+* move robot to 0°; -90°; 0°; -90°; 0°, 0°
+* Run->load program->external program->external control
+*start program
+```
+ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true
+```
+```
+ros2 launch ur_robot_driver test_scaled_joint_trajectory_controller.launch.py
+```
+*make sure program is still running
