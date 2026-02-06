@@ -16,5 +16,16 @@ custom
 -->msg
 
 --->ServoCommands.msg
+## Basic Matlab code for ROS2 interaction
+```
+clear;
+setenv("ROS_DOMAIN_ID", "72"); % set domain id
 
+% create node
+node = ros2node("/name_of_the_node");
+topicName = "/topic/name";
+
+% subscribe
+sub = ros2subscriber(node, topicName, "Reliability", "besteffort");
+```
 
