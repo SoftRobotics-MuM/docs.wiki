@@ -56,11 +56,20 @@ ros2 topic pub /teensy_hub/subscribe_topic std_msgs/msg/Int32 "{data: 10}"
 ```
 ros2 topic echo /teensy_hub/servo_pos_set
 ```
+
+* center position of servos
 ```
 ros2 topic pub /teensy_hub/servo_pos soro_msgs/msg/ServoCommands "{servo_micros: [1500, 1500, 1500, 1500, 1500, 1500, 1500, 15000, 1500, 1500, 1500, 1500]}"
 ```
+
+* some othher ervo valuues. Not intended for use with robot.
 ```
 ros2 topic pub /teensy_hub/servo_pos soro_msgs/msg/ServoCommands "{servo_micros: [15100, 15200, 15300, 15400, 15500, 15600, 15700, 15800, 15900, 15100, 15110, 15120]}"
+```
+
+* simple circular-like trajectory
+```
+ros2 run traj_publisher_example servo_talker
 ```
 
 ### troubleshooting:
@@ -79,7 +88,7 @@ sudo apt install python3-colcon-common-extensions python3-pip
 pip3 install -U setuptools
 ```
 
-*Force-rebuild micro-ROS dev deps
+* Force-rebuild micro-ROS dev deps
 ```
 cd .pio/libdeps/teensy41_eth/micro_ros_platformio
 rm -rf build/ install/ log/
