@@ -12,7 +12,7 @@ sudo ufw allow 8888/udp
 sudo ufw status
 ```
 sould give something similar to
-`
+```
 sudo ufw status        
 Status: active
 
@@ -22,4 +22,4 @@ To                         Action      From
 8888/udp                   ALLOW       Anywhere                  
 25400:25500/udp (v6)       ALLOW       Anywhere (v6)             
 8888/udp (v6)              ALLOW       Anywhere (v6)        
-`
+```
