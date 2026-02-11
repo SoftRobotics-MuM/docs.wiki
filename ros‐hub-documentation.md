@@ -18,30 +18,27 @@ After building your workspace with the ros-hub resources and sourcing as needed,
 
 ## Start the physical robot or run URSim
 Ensure firewall is turned off for now (required): `sudo ufw disable`  
-### Physical Robot
-Turn on teach pendant, wait for startup, turn on the robot and release brakes  
 
-Run UR driver:  
-`ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true`  
+### If running on physical robot:
+1. Turn on teach pendant, wait for startup, turn on the robot and release brakes  
+2. Run UR driver: `ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true`  
 
-### URSim
-Run URSim:  
-`ros2 run ur_client_library start_ursim.sh -m ur10e`  
-
-Run UR driver:  
-`ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true` 
+### If running on URSim
+1. Run URSim: `ros2 run ur_client_library start_ursim.sh -m ur10e`  
+2. Run UR driver: `ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true` 
  
 
 ## Launch the System
-Ensure the robot is in remote operation mode.
-
-In your ROS2 workspace, run the following: 
-`ros2 launch system_bringup live_control.launch.py`  
+* Ensure the robot is in remote operation mode.
+* In your ROS2 workspace, run the following: `ros2 launch system_bringup live_control.launch.py`  
 
 After some loading, the robot should be to a position similar to the home position, and eventually start moving.
 
-In order for the qualysis connection to work with this launch file, ensure that you follow the instructions on the qualysis bridge repo: https://github.com/HippoCampusRobotics/qualisys_bridge
+* In order for the qualysis connection to work with this launch file, ensure that you follow the instructions in the readme on the qualysis bridge repo: https://github.com/HippoCampusRobotics/qualisys_bridge
 
-
+### How the Launch File Works
+The launch file initially moves the robot to a home position with a ROS2 node, and also runs the qualysis bridge. Following this, it launches MoveIt! servo, and switches from the default scaled_joint_trajectory_controller to forward_position_controller which is required for servo to control the velocity of the joints in real time (__note: scaled_joint_trajectory_controller is used to move the robot to the home position over the "/scaled_joint_trajectory_controller/joint_trajectory" topic__. After the  controller is successfully switched, the launch file switches the command type to type 1. This tells the MoveIt Servo node to change how it interprets incoming control messages as TWIST commands (cartesian jogging) rather than joint positioning. Finally, it launches the controller and publisher nodes needed to run the real time motion:
+* real_time_control.py
+* real_time_publisher.py
 
 
