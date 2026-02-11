@@ -1,16 +1,32 @@
-# Intro
+# Intro / Current State
 The ros-hub repo is used for ros interfacing with the UR10e rigid robot (and eventually the soft robot as well).
 
-The current functionality involves real-time control with MoveIt! servo, where one ROS2 node publishes a real-time trajectory (cartesian coordinates) and another ROS2 node subscribes to it and applies a velocity with a P-controller to move the UR10e end-effector to this position. As of writing this, it simply does a circular path motion.
+The repo has the required libraries to run the real-time control, assuming the other steps for universal robot setup in this wiki have already been completed. It also contains the required packages to run the qualysis bridge to communicate with the motion capture data over ROS2. This is from HippoCampusRobotics (https://github.com/HippoCampusRobotics/qualisys_bridge) and any required dependencies for it should be included in the ros-hub repo. See later in this page on how to use qualysis bridge (same instructions found on their github).
+
+The current functionality involves real-time control with MoveIt! servo, where one ROS2 node publishes a real-time trajectory (cartesian coordinates) and another ROS2 node subscribes to it and applies a velocity with a P-controller to move the UR10e end-effector to this position. As of writing this, it does a simple circular path motion.
 
 # Setup
 ## Clone ros-hub repo
-The ros-hub repo has the currently required libraries to run the real-time control, assuming the other steps for universal robot setup in this wiki have already been completed. It also contains the required packages to run the qualysis bridge to communicate with the motion capture data over ROS2. This is from HippoCampusRobotics (https://github.com/HippoCampusRobotics/qualisys_bridge) and any required dependencies for it should be included in the ros-hub repo. See later in this page how to use qualysis bridge (same instructions found on their github)
+Create a workspace folder (e.g. 'ros2_ws') and clone the ros-hub repo: 
+`git clone https://github.com/SoftRobotics-MuM/ros-hub.git .`
 
-Clone the ros-hub repo: 
-`https://github.com/SoftRobotics-MuM/ros-hub.git`
-
-Optional but very useful for managing/debugging controllers for rigid robot:
+Useful install for managing/debugging controllers for rigid robot, allowing you to see which controllers are active/inactive, etc.:
 `sudo apt install ros-jazzy-ros2controlcli`
-_*This lets you run commands like "ros2 control list_controllers' and more._
+
+# Run Real-Time Control
+After building your workspace with the ros-hub resources and sourcing as needed, follow these steps:
+
+## Start the physical robot or run URSim
+### Physical Robot
+Turn on teach pendant, wait for startup, turn on the robot and release brakes
+Run UR driver: `ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true`
+Run external control and set robot to remote control.
+### URSim
+Ensure firewall is turned off for now (required): `sudo ufw disable`
+`ros2 run ur_client_library start_ursim.sh -m ur10e`
+`ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true`
+Run external control and set robot to remote control.
+
+## Launch the System
+Put instructions on launch file here and break down how it works.
 
