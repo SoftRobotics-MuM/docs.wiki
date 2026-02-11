@@ -10,10 +10,12 @@ The current functionality involves real-time control with MoveIt! servo, where o
 Create a workspace folder (e.g. 'ros2_ws') and clone the ros-hub repo:  
 ```bash
 git clone https://github.com/SoftRobotics-MuM/ros-hub.git .
+```
 
 Useful install for managing/debugging controllers for rigid robot, allowing you to see which controllers are active/inactive, etc.:  
 ```bash
 sudo apt install ros-jazzy-ros2controlcli
+```
 
 # Run Real-Time Control
 After building your workspace with the ros-hub resources and sourcing as needed, follow these steps:
@@ -22,28 +24,31 @@ After building your workspace with the ros-hub resources and sourcing as needed,
 Ensure firewall is turned off for now (required): 
 ```bash
 sudo ufw disable 
+```
 
 ### If running on physical robot:
 1. Turn on teach pendant, wait for startup, turn on the robot and release brakes  
 2. Run UR driver: 
 ```bash
 ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true  
+```
 
 ### If running on URSim
 1. Run URSim: 
 ```bash
 ros2 run ur_client_library start_ursim.sh -m ur10e
+```
 2. Run UR driver: 
 ```bash
 ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true
- 
+```
 
 ## Launch the System
 * Ensure the robot is in remote operation mode.
 * In your ROS2 workspace, run the following: 
 ```bash
 ros2 launch system_bringup live_control.launch.py
-
+```
 
 After some loading, the robot should be to a position similar to the home position, and eventually start moving.
 
