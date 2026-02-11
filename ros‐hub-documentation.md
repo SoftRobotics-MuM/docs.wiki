@@ -71,10 +71,11 @@ The launch file follows a well-defined sequence to move the robot, set up the re
    
    - **Note:** The **`scaled_joint_trajectory_controller`** is used initially to move the robot to the home position via the `"/scaled_joint_trajectory_controller/joint_trajectory"` topic.
 
-5. **Switch Command Type:**
+5. Switch Command Type:
    Once the controller switch is successful, the launch file updates the command type by calling the service:
    ```bash
    ros2 service call /servo_node/switch_command_type moveit_msgs/srv/ServoCommandType "{command_type: 1}"
+   ```
 
    This action tells the MoveIt! Servo node to interpret incoming control messages as TWIST commands (Cartesian jogging) instead of joint positioning commands.
 
