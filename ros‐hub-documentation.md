@@ -7,24 +7,24 @@ The current functionality involves real-time control with MoveIt! servo, where o
 
 # Setup
 ## Clone ros-hub repo
-Create a workspace folder (e.g. 'ros2_ws') and clone the ros-hub repo:\
+Create a workspace folder (e.g. 'ros2_ws') and clone the ros-hub repo:  
 `git clone https://github.com/SoftRobotics-MuM/ros-hub.git .`
 
-Useful install for managing/debugging controllers for rigid robot, allowing you to see which controllers are active/inactive, etc.:\
+Useful install for managing/debugging controllers for rigid robot, allowing you to see which controllers are active/inactive, etc.:  
 `sudo apt install ros-jazzy-ros2controlcli`
 
 # Run Real-Time Control
 After building your workspace with the ros-hub resources and sourcing as needed, follow these steps:
 
 ## Start the physical robot or run URSim
-Ensure firewall is turned off for now (required): `sudo ufw disable`\
+Ensure firewall is turned off for now (required): `sudo ufw disable`  
 ### Physical Robot
-Turn on teach pendant, wait for startup, turn on the robot and release brakes
-Run UR driver:\ `ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true`\
+Turn on teach pendant, wait for startup, turn on the robot and release brakes  
+Run UR driver: `ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true`  
 Run external control and set robot to remote control.
 ### URSim
-`ros2 run ur_client_library start_ursim.sh -m ur10e`\
-`ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true`\
+`ros2 run ur_client_library start_ursim.sh -m ur10e`  
+`ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true`  
 Run external control and set robot to remote control.
 
 ## Launch the System
