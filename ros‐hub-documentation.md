@@ -80,7 +80,8 @@ Finally, with the required setup complete, the following controller nodes are la
 * `real_time_publisher.py`
 
 # 🚩 Past Issues worth exploring
-1. When launching MoveIt! Servo and running commands with nodes, it was noticed that the robot would not always respond to commands and would remain stationary despite correct setup procedure being followed. Issue was determined to be that MoveIt! was waiting for an update on robot state before enabling Servo, posting the following message:
+1. **MoveIt! Servo ignoring published movement commands**
+When launching MoveIt! Servo and running commands with nodes, it was noticed that the robot would not always respond to commands and would remain stationary despite correct setup procedure being followed. Issue was determined to be that MoveIt! was waiting for an update on robot state before enabling Servo, posting the following message:
 ```bash
 Waiting to receive robot state update.
 ```
