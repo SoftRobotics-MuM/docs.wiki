@@ -18,7 +18,7 @@ sudo apt install ros-jazzy-ros2controlcli
 ```
 
 # ✅ Running the System
-After building your workspace with the ros-hub resources and sourcing as needed, follow these steps:
+After building your workspace with the ros-hub resources and sourcing as needed, follow these steps:  
 
 ## Start the physical robot or run URSim
 Ensure firewall is turned off for now (required): 
@@ -54,7 +54,7 @@ After some loading, the robot should be to a position similar to the home positi
 
 * In order for the qualysis connection to work with this launch file, ensure that you follow the instructions in the readme on the qualysis bridge repo: https://github.com/HippoCampusRobotics/qualisys_bridge
 
-### 🧩 How the Launch File Works
+# 🧩 How the Launch File Works
 The launch file follows a well-defined sequence to move the robot, set up the required controllers, and switch to real-time control using MoveIt! Servo. The steps are as follows:
 
 1. **Move the Robot to Home Position:**  
