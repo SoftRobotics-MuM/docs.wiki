@@ -5,7 +5,7 @@ The repo has the required libraries to run the real-time control, assuming the o
 
 The current functionality involves real-time control with MoveIt! servo, where one ROS2 node publishes a real-time trajectory (cartesian coordinates) and another ROS2 node subscribes to it and applies a velocity with a P-controller to move the UR10e end-effector to this position. As of writing this, it does a simple circular path motion.
 
-# Setup
+# Clone Repo/Initial Setup
 ## Clone ros-hub repo
 Create a workspace folder (e.g. 'ros2_ws') and clone the ros-hub repo:  
 ```bash
@@ -17,7 +17,7 @@ Useful install for managing/debugging controllers for rigid robot, allowing you 
 sudo apt install ros-jazzy-ros2controlcli
 ```
 
-# Run Real-Time Control
+# Run Real-Time Control Instructions
 After building your workspace with the ros-hub resources and sourcing as needed, follow these steps:
 
 ## Start the physical robot or run URSim
@@ -54,9 +54,7 @@ After some loading, the robot should be to a position similar to the home positi
 
 * In order for the qualysis connection to work with this launch file, ensure that you follow the instructions in the readme on the qualysis bridge repo: https://github.com/HippoCampusRobotics/qualisys_bridge
 
-### How the Launch File Works
 ### **How the Launch File Works**
-
 The launch file follows a well-defined sequence to move the robot, set up the required controllers, and switch to real-time control using MoveIt! Servo. The steps are as follows:
 
 1. **Move the Robot to Home Position:**
