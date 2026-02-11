@@ -117,6 +117,25 @@ The first script in this repo, an old node runs three simple joint configuration
 An old node used for experimenting spline paths in cartesian coordinates using interpolation.
 
 ***
+# 💡Useful Notes and Commands
+
+### Useful websites for ROS2 development and UR
+* UR Controllers Documentation
+> -> https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/doc/ur_robot_driver/ur_robot_driver/doc/usage/controllers.html
+
+* MoveIt Servo Documentation for General Cartesian and real-time control
+> -> https://moveit.picknik.ai/main/doc/examples/move_group_interface/move_group_interface_tutorial.html  
+> -> https://moveit.picknik.ai/main/doc/examples/realtime_servo/realtime_servo_tutorial.html  
+> -> https://index.ros.org/p/moveit_visual_tools/  
+
+### List of useful commands
+* `ros2 control list_controllers`
+> This command lets you see what controllers are active/inactive, so you can use the right ros topic to communicate to move ur10e or see which ones are ACTIVE. Inactive controller topics will ignore any motion commands.
+
+* `ros2 control switch_controllers --deactivate <controller_to_deactivate> --activate <controller_to_activate>`
+> Activates one controller and deactivates another. You can see which controllers are active/inactive with the `list_controllers` commands above. This command was not very reliable in the launch file for some unknown reason, thus `live_control.launch.py` activates and deactivates controllers in separate commands instead of both together.
+
+***
 
 # 🚩 Past Issues worth exploring
 **1. MoveIt! Servo ignoring published movement commands**  
@@ -124,4 +143,4 @@ An old node used for experimenting spline paths in cartesian coordinates using i
 When launching MoveIt! Servo and running commands with nodes, it was noticed that the robot would not always respond to commands and would remain stationary despite correct setup procedure being followed. Issue was determined to be that MoveIt! was waiting for an update on robot state before enabling Servo, posting the following message:
 > Waiting to receive robot state update.  
 
-A simple fix is to manually move the robot prior to switching it to remote (but after MoveIt! is started), allowing MoveIt! to get a robot state update and enable Servo. This works well but is tedious, so it is worth exploring the following resource to see if a quicker and robust alternative is possible: https://github.com/moveit/moveit2/issues/3040
+A simple fix is to manually move the robot prior to switching it to remote (but after MoveIt! is started), allowing MoveIt! to get a robot state update and enable Servo, so the above message stops printing. This works well but is tedious, so it is worth exploring the following resource to see if a quicker and robust alternative is possible: https://github.com/moveit/moveit2/issues/3040
