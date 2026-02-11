@@ -5,7 +5,7 @@ The repo has the required libraries to run the real-time control, assuming the o
 
 The current functionality involves real-time control with MoveIt! servo, where one ROS2 node publishes a real-time trajectory (cartesian coordinates) and another ROS2 node subscribes to it and applies a velocity with a P-controller to move the UR10e end-effector to this position. As of writing this, it does a simple circular path motion.
 
-# 📂 Clone Repo/Initial Setup
+# 🛠️ Clone Repo/Initial Setup
 ## Clone ros-hub repo
 Create a workspace folder (e.g. 'ros2_ws') and clone the ros-hub repo:  
 ```bash
@@ -54,6 +54,8 @@ After some loading, the robot should be to a position similar to the home positi
 
 * In order for the qualysis connection to work with this launch file, ensure that you follow the instructions in the readme on the qualysis bridge repo: https://github.com/HippoCampusRobotics/qualisys_bridge
 
+***
+
 # 🧩 How the Launch File Works
 The launch file follows a well-defined sequence to move the robot, set up the required controllers, and switch to real-time control using MoveIt! Servo. The steps are as follows:
 
@@ -69,7 +71,7 @@ The launch file follows a well-defined sequence to move the robot, set up the re
 4. **Switch Controllers:**  
    The controller is switched from the `scaled_joint_trajectory_controller` to the `forward_position_controller`. This change is necessary for MoveIt! Servo to control the robot joints' velocity in real time.
    
-   - **Note:** The **`scaled_joint_trajectory_controller`** is used initially to move the robot to the home position via the `"/scaled_joint_trajectory_controller/joint_trajectory"` topic.
+   >  Note: The _`scaled_joint_trajectory_controller`_ is used initially to move the robot to the home position via the `/scaled_joint_trajectory_controller/joint_trajectory` topic.
 
 5. **Switch Command Type:**  
    Once the controller switch is successful, the launch file updates the Servo command type to 1. This action tells the MoveIt! Servo node to interpret incoming control messages as TWIST commands (Cartesian jogging) instead of joint positioning commands.
@@ -79,10 +81,47 @@ Finally, with the required setup complete, the following controller nodes are la
 * `real_time_control.py`
 * `real_time_publisher.py`
 
+# 📂 ros-hub Packages Structure
+## 🔹hippo_common & px4_msgs
+Dependencies required for qualysis_bridge, do not need to be modified or accessed.
+
+## 🔹qualysis_bridge
+Package used for communication with Qualysis Track Manager running on Windows machine. Modify the `bridge.yaml` file as needed.
+
+## 🔹system_bringup
+Package which holds what is needed to run the system as described above.
+### ▪️`live_control.launch.py`
+The primary launch file to run everything
+### ▪️`scripts/check_moveit_servo_running.py`
+A script used by the launch file to ensure MoveIt! Servo has completed setup and real-time control procedure can proceed.
+
+## 🔹rigid_control
+Package with code that controls the UR10e rigid robot.
+
+### ▪️`scripts/real_time_control.py` & `scripts/real_time_control.py`
+The ROS2 nodes required to run real-time cartesian motion as launched by the launched file.
+
+### ▪️`scripts/move_to_home.py` & `scripts/move_to_lab_safe.py`
+Two scripts that use `scaled_joint_trajectory_controller` to move robot to specified joint configuration. `move_to_home.py` is similar to the actual home position of the robot, but slightly bend at the elbow to ensure trajectory planning is more consistent and goes towards the camera system. `move_to_lab_safe.py` is also a pre-configured pose that brings the end effector to a position in the camera workspace.
+
+### ▪️`scripts/rtde_move_to_lab_safe.py` & `scripts/rtde_triangle_rounded.py`
+Scripts that use RTDE control to move the robot. `rtde_triangle_rounded.py` is a simple triangular movement demo with rounded corners. The motion is very consistent and smooth, with the ability to plan cartesian trajectories with rounded corners, however it is **not ROS2 compatible**. Running these scripts and then trying to run ROS2-based robot controls will result in the robot not moving (must restart the UR driver).
+
+### ▪️`scripts/test_cartesian_velocity_control.py`
+An old node used to test and verify MoveIt! Servo functionality.
+
+### ▪️`scripts/test_motion.py`
+The first script in this repo, an old node runs three simple joint configurations to test movement and general robot connection.
+
+### ▪️`src/moveit_trajectory_demo.cpp`
+An old node used for experimenting spline paths in cartesian coordinates using interpolation.
+
+***
+
 # 🚩 Past Issues worth exploring
-1. **MoveIt! Servo ignoring published movement commands**
+**1. MoveIt! Servo ignoring published movement commands**  
+
 When launching MoveIt! Servo and running commands with nodes, it was noticed that the robot would not always respond to commands and would remain stationary despite correct setup procedure being followed. Issue was determined to be that MoveIt! was waiting for an update on robot state before enabling Servo, posting the following message:
-```bash
-Waiting to receive robot state update.
-```
-A simple fix is to manually move the robot prior to switching it to remote, allowing MoveIt! to get a robot state update and enable Servo. This works well but is tedious, so it is worth exploring the following resource to see if a quicker and robust alternative is possible: https://github.com/moveit/moveit2/issues/3040
+> Waiting to receive robot state update.  
+
+A simple fix is to manually move the robot prior to switching it to remote (but after MoveIt! is started), allowing MoveIt! to get a robot state update and enable Servo. This works well but is tedious, so it is worth exploring the following resource to see if a quicker and robust alternative is possible: https://github.com/moveit/moveit2/issues/3040
