@@ -20,11 +20,15 @@ After building your workspace with the ros-hub resources and sourcing as needed,
 Ensure firewall is turned off for now (required): `sudo ufw disable`  
 ### Physical Robot
 Turn on teach pendant, wait for startup, turn on the robot and release brakes  
+
 Run UR driver: `ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true`  
+
 Run external control and set robot to remote control.
 ### URSim
 `ros2 run ur_client_library start_ursim.sh -m ur10e`  
-`ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true`  
+
+`ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true` 
+ 
 Run external control and set robot to remote control.
 
 ## Launch the System
