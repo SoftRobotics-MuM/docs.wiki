@@ -61,7 +61,7 @@ The launch file follows a well-defined sequence to move the robot, set up the re
    The launch file begins by moving the robot to a predefined home position using a ROS2 node, **move_to_home.py**.
 
 2. **Run the Qualisys Bridge:**  
-   The Qualisys Bridge launch file is launched to facilitate motion capture data communication with ROS2. Be sure to configure the qualysis_bridge/config/bridge.yaml according to the instructions on https://github.com/HippoCampusRobotics/qualisys_bridge.
+   The Qualisys Bridge launch file is launched to facilitate motion capture data communication with ROS2. Be sure to configure the `qualysis_bridge/config/bridge.yaml` according to the instructions on https://github.com/HippoCampusRobotics/qualisys_bridge.
 
 3. **Launch MoveIt! Servo:**  
    After the robot is at the home position, the launch file proceeds to launch MoveIt! Servo, which enables real-time control of the robot for Cartesian movement.
@@ -79,5 +79,9 @@ Finally, with the required setup complete, the following controller nodes are la
 * `real_time_control.py`
 * `real_time_publisher.py`
 
-
-
+# 🚩 Past Issues worth exploring
+1. When launching MoveIt! Servo and running commands with nodes, it was noticed that the robot would not always respond to commands and would remain stationary despite correct setup procedure being followed. Issue was determined to be that MoveIt! was waiting for an update on robot state before enabling Servo, posting the following message:
+```bash
+Waiting to receive robot state update.
+```
+A simple fix is to manually move the robot prior to switching it to remote, allowing MoveIt! to get a robot state update and enable Servo. This works well but is tedious, so it is worth exploring the following resource to see if a quicker and robust alternative is possible: https://github.com/moveit/moveit2/issues/3040
