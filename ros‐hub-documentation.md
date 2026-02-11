@@ -1,7 +1,7 @@
 # Intro / Current State
 The ros-hub repo is used for ros interfacing with the UR10e rigid robot (and eventually the soft robot as well).
 
-The repo has the required libraries to run the real-time control, assuming the other steps for universal robot setup in this wiki have already been completed. It also contains the required packages to run the qualysis bridge to communicate with the motion capture data over ROS2. This is from HippoCampusRobotics (https://github.com/HippoCampusRobotics/qualisys_bridge) and any required dependencies for it should be included in the ros-hub repo. See later in this page on how to use qualysis bridge (same instructions found on their github).
+The repo has the required libraries to run the real-time control, assuming the other steps for universal robot setup in this wiki have already been completed. It also contains the required packages to run the qualysis bridge to communicate with the motion capture data over ROS2. This is from HippoCampusRobotics (https://github.com/HippoCampusRobotics/qualisys_bridge) and any required dependencies for it should be included in the ros-hub repo.
 
 The current functionality involves real-time control with MoveIt! servo, where one ROS2 node publishes a real-time trajectory (cartesian coordinates) and another ROS2 node subscribes to it and applies a velocity with a P-controller to move the UR10e end-effector to this position. As of writing this, it does a simple circular path motion.
 
@@ -21,16 +21,27 @@ Ensure firewall is turned off for now (required): `sudo ufw disable`
 ### Physical Robot
 Turn on teach pendant, wait for startup, turn on the robot and release brakes  
 
-Run UR driver: `ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true`  
+Run UR driver:  
+`ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true`  
 
-Run external control and set robot to remote control.
 ### URSim
+Run URSim:  
 `ros2 run ur_client_library start_ursim.sh -m ur10e`  
 
+Run UR driver:  
 `ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true` 
  
-Run external control and set robot to remote control.
 
 ## Launch the System
-Put instructions on launch file here and break down how it works.
+Ensure the robot is in remote operation mode.
+
+In your ROS2 workspace, run the following: 
+`ros2 launch system_bringup live_control.launch.py`  
+
+After some loading, the robot should be to a position similar to the home position, and eventually start moving.
+
+In order for the qualysis connection to work with this launch file, ensure that you follow the instructions on the qualysis bridge repo: https://github.com/HippoCampusRobotics/qualisys_bridge
+
+
+
 
