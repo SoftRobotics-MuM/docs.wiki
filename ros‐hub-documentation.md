@@ -98,8 +98,10 @@ A script used by the launch file to ensure MoveIt! Servo has completed setup and
 ## 🔹rigid_control
 Package with code that controls the UR10e rigid robot.
 
-### ▪️`scripts/real_time_control.py` & `scripts/real_time_control.py`
+### 🔸`scripts/real_time_control.py` & `scripts/real_time_publisher.py`
 The ROS2 nodes required to run real-time cartesian motion as launched by the launched file.
+
+The control node uses MoveIt! servo to move towards the published cartesian coordinate from the publisher node. The publisher node also applies a TF to the desired coordinates. The desired coordinates should be from the qualysis frame, and the TF in the publisher will apply changes to that to move the robot accurately to the qualysis coordinates. Must ensure that the axes defined on the robot and qualysis align for this (+ve x-axis faces towards the wave generator and z-axis faces upwards)
 
 ### ▪️`scripts/move_to_home.py` & `scripts/move_to_lab_safe.py`
 Two scripts that use `scaled_joint_trajectory_controller` to move robot to specified joint configuration. `move_to_home.py` is similar to the actual home position of the robot, but slightly bend at the elbow to ensure trajectory planning is more consistent and goes towards the camera system. `move_to_lab_safe.py` is also a pre-configured pose that brings the end effector to a position in the camera workspace.
