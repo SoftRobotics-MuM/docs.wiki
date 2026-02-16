@@ -20,12 +20,6 @@ sudo apt install ros-jazzy-ros2controlcli
 # ✅ Running the System
 After building your workspace with the ros-hub resources and sourcing as needed, follow these steps:  
 
-## Start the physical robot or run URSim
-Ensure firewall is turned off for now (required): 
-```bash
-sudo ufw disable 
-```
-
 ### Run on physical robot:
 1. Turn on teach pendant, wait for startup, turn on the robot and release brakes  
 2. Run UR driver: 
