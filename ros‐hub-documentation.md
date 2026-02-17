@@ -3,7 +3,9 @@ The ros-hub repo is used for ros interfacing with the UR10e rigid robot (and eve
 
 The repo has the required libraries to run the real-time control, assuming the other steps for universal robot setup in this wiki have already been completed. It also contains the required packages to run the qualysis bridge to communicate with the motion capture data over ROS2. This is from HippoCampusRobotics (https://github.com/HippoCampusRobotics/qualisys_bridge) and any required dependencies for it should be included in the ros-hub repo.
 
-The current functionality involves real-time control with MoveIt! servo, where one ROS2 node publishes a real-time trajectory (cartesian coordinates) and another ROS2 node subscribes to it and applies a velocity with a P-controller to move the UR10e end-effector to this position. As of writing this, it does a simple circular path motion.
+The current functionality involves real-time control with MoveIt! servo, where one ROS2 node publishes a real-time trajectory (cartesian coordinates) and another ROS2 node subscribes to it and applies a velocity with a P-controller to move the UR10e end-effector to this position. As of writing this, it does a simple circular path motion, but the code may be modified to just move to a certain position to test the offset control with Qualysis coordinate frame which has been set up.
+
+_Currently working with soft robot control and interfacing._
 
 # 🛠️ Clone Repo/Initial Setup
 ## Clone ros-hub repo
