@@ -1,14 +1,17 @@
 # 🤖 Intro / Current State
-The ros-hub repo is used for ros interfacing with the UR10e rigid robot (and eventually the soft robot as well).
+The ros-hub repo is used for ros interfacing with the UR10e rigid robot and the soft robot (soro).
 
 The repo has the required libraries to run the real-time control, assuming the other steps for universal robot setup in this wiki have already been completed. It also contains the required packages to run the qualysis bridge to communicate with the motion capture data over ROS2. This is from HippoCampusRobotics (https://github.com/HippoCampusRobotics/qualisys_bridge) and any required dependencies for it should be included in the ros-hub repo.
 
-The current functionality involves real-time control with MoveIt! servo, where one ROS2 node publishes a real-time trajectory (cartesian coordinates) and another ROS2 node subscribes to it and applies a velocity with a P-controller to move the UR10e end-effector to this position. As of writing this, it does a simple circular path motion, but the code may be modified to just move to a certain position to test the offset control with Qualysis coordinate frame which has been set up.
+#### Rigid Robot Current Functionality
+The current functionality involves real-time control with MoveIt! servo, where one ROS2 node publishes a real-time trajectory (cartesian coordinates) and another ROS2 node subscribes to it and applies a velocity with a P-controller to move the UR10e end-effector to this position. As of writing this, it does a simple circular path motion, but the code may be modified to just move to a certain position to test the offset control with Qualysis coordinate frame which has been set up. This is launched through **live_control.launch.py** in the `system_bringup` package.
 
-_Currently working with soft robot control and interfacing._
+#### Soft Robot Current Functionality
+The current functionality involves running a PyTorch model to adjust the three servos (yellow soro) to an x & y coordinate position based on qualysis. The qualysis body is called 'bens_soro'. When running the qualysis bridge
+
+***
 
 # 🛠️ Clone Repo/Initial Setup
-## Clone ros-hub repo
 Create a workspace folder (e.g. 'ros2_ws') and clone the ros-hub repo:  
 ```bash
 git clone https://github.com/SoftRobotics-MuM/ros-hub.git .
@@ -19,40 +22,39 @@ Install for managing/debugging controllers for rigid robot:
 sudo apt install ros-jazzy-ros2controlcli
 ```
 
-# ✅ Running the System
+***
+# ✅ Running the Rigid Robot System
 After building your workspace with the ros-hub resources and sourcing as needed, follow these steps:  
 
-### Run on physical robot:
+#### ➥ Run on physical robot:
 1. Turn on teach pendant, wait for startup, turn on the robot and release brakes  
 2. Run UR driver: 
-```bash
-ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true  
-```
+    ```bash
+    ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true  
+    ```
 
-### Run on URSim
+#### ➥ Run on URSim
 1. Run URSim: 
-```bash
-ros2 run ur_client_library start_ursim.sh -m ur10e
-```
+    ```bash
+    ros2 run ur_client_library start_ursim.sh -m ur10e
+    ```
 2. Run UR driver: 
-```bash
-ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true
-```
+    ```bash
+    ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true
+    ```
 
 ## Launch the System
-* Ensure the robot is in remote operation mode.
-* In your ROS2 workspace, run the following: 
+_Ensure the robot is in remote operation mode._
+In your ROS2 workspace, run the following: 
 ```bash
 ros2 launch system_bringup live_control.launch.py
 ```
 
 After some loading, the robot should be to a position similar to the home position, and eventually start moving.
+In order for the qualysis connection to work with this launch file, ensure that you defined a rigid body in QTM and follow the instructions in the readme on the qualysis bridge repo: https://github.com/HippoCampusRobotics/qualisys_bridge
 
-* In order for the qualysis connection to work with this launch file, ensure that you follow the instructions in the readme on the qualysis bridge repo: https://github.com/HippoCampusRobotics/qualisys_bridge
 
-***
-
-# 🧩 How the Launch File Works
+# 🔍 How the Rigid Robot Launch File Works
 The launch file follows a well-defined sequence to move the robot, set up the required controllers, and switch to real-time control using MoveIt! Servo. The steps are as follows:
 
 1. **Move the Robot to Home Position:**  
@@ -77,54 +79,96 @@ Finally, with the required setup complete, the following controller nodes are la
 * `real_time_control.py`
 * `real_time_publisher.py`
 
+***
+# ✅ Running the Soft Robot System
+After building your workspace with the ros-hub resources and sourcing as needed, follow these steps:  
+
+#### ➥ Run Soft Robot (soro) Connection:
+1. Run docker connection
+    ```bash
+    docker run -it --rm -v /dev:/dev -v /dev/shm:/dev/shm --privileged --net=host microros/micro-ros-agent:$ROS_DISTRO udp4 --port 8888 -v6
+    ```
+2. Plug in the soro ethernet and power cable. The console window with the command from _step 1_ should be continuously printing now.
+3. Source python virtual environment (required to run PyTorch inference in ROS2 environment):
+    3.1 If no python virtual environment has been set up for your local repo, first create the venv in your ros2_ws folder:
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    ```
+    3.2 If you already have the venv with the .venv folder in your workspace, simply run:
+    ```bash
+    source .venv/bin/activate
+    ```
+    > IMPORTANT NOTE: When building/sourcing the ROS2 workspace, be sure to do this OUTSIDE of the venv (run 'deactivate' command). The venv is only required to specifically run the inference for soro in this repo.
+    
+4. Run the script you need (this may later be updated to final functionality when completed). For example, run `ros2 run soft_control run_model.py`
+
+# 🧬 Model Details
+The model being run for the yellow soro (3 servos) can be found in **soft_control/models/model.pth**.
+The notebook code that was used to train the model (done externally on Colab) can be found in **ADD HERE**. ⚠️
+The model takes in two inputs (X, Y) as the goal position. The data used in training for these coordinates is based on the neutral position of the yellow soro end effector (defined as a rigid body in QTM), where fully upright is (0, 0). The model outputs a tensor of 3 values for the servo PWM signals. Index 0, 2, and 4 in the in the ROS2 servo_msgs vector (used to control the servo motors) are populated by the output of the model. The other 9 indices of the servo message can be set to 0 or any other value as they are not used.
+
+***
 # 📂 ros-hub Packages Structure
 ## 🔹hippo_common & px4_msgs
 Dependencies required for qualysis_bridge, do not need to be modified or accessed.
 
 ## 🔹qualysis_bridge
-Package used for communication with Qualysis Track Manager running on Windows machine. Modify the `bridge.yaml` file as needed.
+Package used for communication with Qualysis Track Manager running on Windows machine.
+To run qualysis_bridge, ensure that Qualysis Track Manager software is running on the other (Windows) machine. Define a body in the software, and modify the **config/bridge.yaml** file as required (see the qualysis_bridge repo for specific details). Then, launch: 
+```bash
+ros2 launch qualisys_bridge qualisys_bridge.launch.py
+```
+After launching, you should see multiple topics listed for `ros2 topic list` with the name of your defined rigid body in Qualysis.
 
-## 🔹system_bringup
-Package which holds what is needed to run the system as described above.
-### ▪️`live_control.launch.py`
-The primary launch file to run everything
-### ▪️`scripts/check_moveit_servo_running.py`
+
+## 🔹system_bringup 
+Contains primary launch files required to run rigid robot (and eventuall soro as well!).
+#### ➥ Rigid Robot
+###### ▪️`live_control.launch.py`
+The primary launch file to run rigid robot real time control trajectory
+###### ▪️`scripts/check_moveit_servo_running.py`
 A script used by the launch file to ensure MoveIt! Servo has completed setup and real-time control procedure can proceed.
+#### ➥ Soft Robot
+⚠️ _WIP_
 
 ## 🔹rigid_control
 Package with code that controls the UR10e rigid robot.
-
-### 🔸`scripts/real_time_control.py` & `scripts/real_time_publisher.py`
+###### 🔸`scripts/real_time_control.py` & `scripts/real_time_publisher.py`
 The ROS2 nodes required to run real-time cartesian motion as launched by the launched file.
-
 The control node uses MoveIt! servo to move towards the published cartesian coordinate from the publisher node. The publisher node also applies a TF to the desired coordinates. The desired coordinates should be from the qualysis frame, and the TF in the publisher will apply changes to that to move the robot accurately to the qualysis coordinates. Must ensure that the axes defined on the robot and qualysis align for this (+ve x-axis faces towards the wave generator and z-axis faces upwards)
-
-### ▪️`scripts/move_to_home.py` & `scripts/move_to_lab_safe.py`
+###### ▪️`scripts/move_to_home.py` & `scripts/move_to_lab_safe.py`
 Two scripts that use `scaled_joint_trajectory_controller` to move robot to specified joint configuration. `move_to_home.py` is similar to the actual home position of the robot, but slightly bend at the elbow to ensure trajectory planning is more consistent and goes towards the camera system. `move_to_lab_safe.py` is also a pre-configured pose that brings the end effector to a position in the camera workspace.
-
-### ▪️`scripts/rtde_move_to_lab_safe.py` & `scripts/rtde_triangle_rounded.py`
+###### ▪️`scripts/rtde_move_to_lab_safe.py` & `scripts/rtde_triangle_rounded.py`
 Scripts that use RTDE control to move the robot. `rtde_triangle_rounded.py` is a simple triangular movement demo with rounded corners. The motion is very consistent and smooth, with the ability to plan cartesian trajectories with rounded corners, however it is **not ROS2 compatible**. Running these scripts and then trying to run ROS2-based robot controls will result in the robot not moving (must restart the UR driver).
-
-### ▪️`scripts/test_cartesian_velocity_control.py`
+###### ▪️`scripts/test_cartesian_velocity_control.py`
 An old node used to test and verify MoveIt! Servo functionality.
-
-### ▪️`scripts/test_motion.py`
+###### ▪️`scripts/test_motion.py`
 The first script in this repo, an old node runs three simple joint configurations to test movement and general robot connection.
-
-### ▪️`src/moveit_trajectory_demo.cpp`
+###### ▪️`src/moveit_trajectory_demo.cpp`
 An old node used for experimenting spline paths in cartesian coordinates using interpolation.
+
+## 🔹soft_control
+Package with code that controls the soro and runs the model.
+###### 🔸`scripts/example_control.py`
+A simple demo to move the soro in a circular trajectory
+###### 🔸`scripts/move_soro.py`
+Automated data collection script. Moves the soro in circles of varying sizes, with 10 points in each circle. Saves the coordinates as seen in qualysis to a csv AFTER FULL TRAJECTORY IS COMPLETE. Ensure robot is in the fully upright (neutral) position and the end effector is a defined rigid body in QTM working with qualybefore running this script
+###### 🔸`scripts/example_control.py`
+A simple demo to move the soro in a circular trajectory
 
 ***
 # 💡Useful Notes and Commands
 
 ### Useful websites for ROS2 development and UR
 * UR Controllers Documentation
-> -> https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/doc/ur_robot_driver/ur_robot_driver/doc/usage/controllers.html
+> ➥  https://docs.universal-robots.com/Universal_Robots_ROS_Documentation/doc/ur_robot_driver/ur_robot_driver/doc/usage/controllers.html
 
 * MoveIt Servo Documentation for General Cartesian and real-time control
-> -> https://moveit.picknik.ai/main/doc/examples/move_group_interface/move_group_interface_tutorial.html  
-> -> https://moveit.picknik.ai/main/doc/examples/realtime_servo/realtime_servo_tutorial.html  
-> -> https://index.ros.org/p/moveit_visual_tools/  
+> ➥  https://moveit.picknik.ai/main/doc/examples/move_group_interface/move_group_interface_tutorial.html  
+> ➥  https://moveit.picknik.ai/main/doc/examples/realtime_servo/realtime_servo_tutorial.html  
+> ➥  https://index.ros.org/p/moveit_visual_tools/  
 
 ### List of useful commands
 * `ros2 control list_controllers`
@@ -132,6 +176,7 @@ An old node used for experimenting spline paths in cartesian coordinates using i
 
 * `ros2 control switch_controllers --deactivate <controller_to_deactivate> --activate <controller_to_activate>`
 > Activates one controller and deactivates another. You can see which controllers are active/inactive with the `list_controllers` commands above. This command was not very reliable in the launch file for some unknown reason, thus `live_control.launch.py` activates and deactivates controllers in separate commands instead of both together.
+
 
 ***
 
@@ -141,4 +186,4 @@ An old node used for experimenting spline paths in cartesian coordinates using i
 When launching MoveIt! Servo and running commands with nodes, it was noticed that the robot would not always respond to commands and would remain stationary despite correct setup procedure being followed. Issue was determined to be that MoveIt! was waiting for an update on robot state before enabling Servo, posting the following message:
 > Waiting to receive robot state update.  
 
-A simple fix is to manually move the robot prior to switching it to remote (but after MoveIt! is started), allowing MoveIt! to get a robot state update and enable Servo, so the above message stops printing. This works well but is tedious, so it is worth exploring the following resource to see if a quicker and robust alternative is possible: https://github.com/moveit/moveit2/issues/3040
+A simple fix is to manually move the robot prior to switching it to remote (but after MoveIt! is started), allowing MoveIt! to get a robot state update and enable Servo, so the above message stops printing. This works well but is tedious, so it is worth exploring the following resource to see if a quicker and robust alternative is possible: https://github.com/moveit/moveit2/issues/3040.
