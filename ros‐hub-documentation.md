@@ -155,8 +155,8 @@ Package with code that controls the soro and runs the model.
 A simple demo to move the soro in a circular trajectory
 ###### 🔸`scripts/move_soro.py`
 Automated data collection script. Moves the soro in circles of varying sizes, with 10 points in each circle. Saves the coordinates as seen in qualysis to a csv AFTER FULL TRAJECTORY IS COMPLETE. Ensure robot is in the fully upright (neutral) position and the end effector is a defined rigid body in QTM working with qualybefore running this script
-###### 🔸`scripts/example_control.py`
-A simple demo to move the soro in a circular trajectory
+###### 🔸`scripts/run_model.py`
+Runs the model to move the robot to a desired (X, Y) position. Must be run with venv active.
 
 ***
 # 💡Useful Notes and Commands
