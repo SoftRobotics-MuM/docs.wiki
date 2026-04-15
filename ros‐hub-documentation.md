@@ -104,9 +104,44 @@ After building your workspace with the ros-hub resources and sourcing as needed,
     ```bash
     source .venv/bin/activate
     ```
-    > IMPORTANT NOTE: When building/sourcing the ROS2 workspace, be sure to do this OUTSIDE of the venv (run 'deactivate' command). The venv is only required to specifically run the inference for soro in this repo.
     
-4. Run the script you need (this may later be updated to final functionality when completed). For example, run `ros2 run soft_control run_model.py`
+4. Run the script you need (this may later be updated to final functionality when completed). For example, run `ros2 run soft_control run_model.py`. This uses old models trained for the soft robot that are in the soft_control package that are not useful for the combined system anymore.
+***
+# ✅ Running the Combined Robot System
+After building your workspace with the ros-hub resources and sourcing as needed, follow these steps. These steps are the same as the soft robot system setup above:  
+
+1. Run docker connection
+    ```bash
+    docker run -it --rm -v /dev:/dev -v /dev/shm:/dev/shm --privileged --net=host microros/micro-ros-agent:$ROS_DISTRO udp4 --port 8888 -v6
+    ```
+2. Plug in the soro ethernet and power cable. The console window with the command from _step 1_ should be continuously printing now.
+3. Source python virtual environment (required to run PyTorch inference in ROS2 environment):
+    3.1 If no python virtual environment has been set up for your local repo, first create the venv in your ros2_ws folder:
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    ```
+    3.2 If you already have the venv with the .venv folder in your workspace, simply run:
+    ```bash
+    source .venv/bin/activate
+    ```
+    
+4. Turn on teach pendant, wait for startup, turn on the robot and release brakes  
+5. Run UR driver: 
+    ```bash
+    ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true  
+    ```
+
+#### ➥ Run on URSim
+1. Run URSim: 
+    ```bash
+    ros2 run ur_client_library start_ursim.sh -m ur10e
+    ```
+2. Run UR driver: 
+    ```bash
+    ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true
+
 
 # 🧬 Model Details (for Combined Control)
 The model being run for the yellow soro (3 servos) can be found in **soft_control/models/model.pth**.
