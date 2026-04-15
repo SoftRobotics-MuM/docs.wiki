@@ -1,13 +1,17 @@
+
 # 🤖 Intro / Current State
 The ros-hub repo is used for ros interfacing with the UR10e rigid robot and the soft robot (soro).
 
-The repo has the required libraries to run the real-time control, assuming the other steps for universal robot setup in this wiki have already been completed. It also contains the required packages to run the qualysis bridge to communicate with the motion capture data over ROS2. This is from HippoCampusRobotics (https://github.com/HippoCampusRobotics/qualisys_bridge) and any required dependencies for it should be included in the ros-hub repo.
+The repo has the required libraries to run the real-time control, assuming the other steps for universal robot setup in the SoftRobotics-MuM wiki have already been completed. It also contains the required packages to run the qualysis bridge to communicate with the motion capture data over ROS2. This is from HippoCampusRobotics (https://github.com/HippoCampusRobotics/qualisys_bridge) and any required dependencies for it should be included in the ros-hub repo.
 
-#### Rigid Robot Current Functionality
-The current functionality involves real-time control with MoveIt! servo, where one ROS2 node publishes a real-time trajectory (cartesian coordinates) and another ROS2 node subscribes to it and applies a velocity with a P-controller to move the UR10e end-effector to this position. As of writing this, it does a simple circular path motion, but the code may be modified to just move to a certain position to test the offset control with Qualysis coordinate frame which has been set up. This is launched through **live_control.launch.py** in the `system_bringup` package.
+#### Rigid Robot Current Functionality - rigid_control package
+The current functionality involves real-time control with MoveIt! servo, where one ROS2 node publishes a real-time trajectory (cartesian coordinates) and another ROS2 node subscribes to it and applies a velocity with a P-controller to move the UR10e end-effector to this position. As of writing this, it does a simple circular path motion, but the code may be modified to just move to a certain position to test the offset control with Qualysis coordinate frame which has been set up. This is launched through **live_control.launch.py** in the `system_bringup` package. This is not very useful anymore as we have the combined system, unless you need reference to how MoveIt! servo jogging works for real-time.
 
-#### Soft Robot Current Functionality
-The current functionality involves running a PyTorch model to adjust the three servos (yellow soro) to an x & y coordinate position based on qualysis. The qualysis body is called 'bens_soro'. When running the qualysis bridge
+#### Soft Robot Current Functionality - soft_control package
+The current functionality involves running a PyTorch model to adjust the three servos (yellow soro) to an x & y coordinate position. The qualysis body is called 'bens_soro' when running the qualysis bridge. This is not very useful anymore as we have the combined system.
+
+#### Combined System Current Functionality - combined_control package
+This mixes the rigid robot and the soft robot attached to it. The rigid robot runs MoveIt! servo to jog the position and orientation of the TCP in real time, while using a neural network to predict the length of the soft robot at a straight position at its current orientation. This distance is maintained from the goal point while aligning its z-axis. The soft robot, attempting to keep its position straight, also adjusts as the orientation of the TCP changes, using another neural network to change its servo values based on the relative gravity vector.
 
 ***
 
@@ -104,7 +108,7 @@ After building your workspace with the ros-hub resources and sourcing as needed,
     
 4. Run the script you need (this may later be updated to final functionality when completed). For example, run `ros2 run soft_control run_model.py`
 
-# 🧬 Model Details
+# 🧬 Model Details (for Combined Control)
 The model being run for the yellow soro (3 servos) can be found in **soft_control/models/model.pth**.
 The notebook code that was used to train the model (done externally on Colab) can be found in **ADD HERE**. ⚠️
 The model takes in two inputs (X, Y) as the goal position. The data used in training for these coordinates is based on the neutral position of the yellow soro end effector (defined as a rigid body in QTM), where fully upright is (0, 0). The model outputs a tensor of 3 values for the servo PWM signals. Index 0, 2, and 4 in the in the ROS2 servo_msgs vector (used to control the servo motors) are populated by the output of the model. The other 9 indices of the servo message can be set to 0 or any other value as they are not used.
@@ -125,13 +129,14 @@ After launching, you should see multiple topics listed for `ros2 topic list` wit
 
 ## 🔹system_bringup 
 Contains primary launch files required to run rigid robot (and eventuall soro as well!).
-#### ➥ Rigid Robot
+#### ➥ Rigid Robot (not used anymore)
 ###### ▪️`live_control.launch.py`
 The primary launch file to run rigid robot real time control trajectory
 ###### ▪️`scripts/check_moveit_servo_running.py`
 A script used by the launch file to ensure MoveIt! Servo has completed setup and real-time control procedure can proceed.
-#### ➥ Soft Robot
-⚠️ _WIP_
+#### ➥ Combined Robot System
+###### ▪️`combined_control.launch.py`
+The primary launch file to run the combined system (currently runs the titled circle trajectory). Takes some time to set up, once it is finished it runs. Similar the live_control.launch.py but doesn't reset controller type or return to home position beforehand.
 
 ## 🔹rigid_control
 Package with code that controls the UR10e rigid robot.
@@ -183,7 +188,7 @@ Runs the model to move the robot to a desired (X, Y) position. Must be run with 
 # 🚩 Past Issues worth exploring
 **1. MoveIt! Servo ignoring published movement commands**  
 
-When launching MoveIt! Servo and running commands with nodes, it was noticed that the robot would not always respond to commands and would remain stationary despite correct setup procedure being followed. Issue was determined to be that MoveIt! was waiting for an update on robot state before enabling Servo, posting the following message:
+When launching MoveIt! Servo and running commands with nodes, it was noticed that the robot would not always respond to commands and would remain stationary despite correct setup procedure being followed (when running on simulation, not physical robot). Issue was determined to be that MoveIt! was waiting for an update on robot state before enabling Servo, posting the following message:
 > Waiting to receive robot state update.  
 
 A simple fix is to manually move the robot prior to switching it to remote (but after MoveIt! is started), allowing MoveIt! to get a robot state update and enable Servo, so the above message stops printing. This works well but is tedious, so it is worth exploring the following resource to see if a quicker and robust alternative is possible: https://github.com/moveit/moveit2/issues/3040.
