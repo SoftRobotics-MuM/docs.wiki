@@ -174,12 +174,12 @@ After launching, you should see multiple topics listed for `ros2 topic list` wit
 ## 🔹system_bringup 
 Contains primary launch files required to run rigid robot (and eventuall soro as well!).
 #### ➥ Rigid Robot (not used anymore)
-###### ▪️`live_control.launch.py`
+###### 🔸`live_control.launch.py`
 The primary launch file to run rigid robot real time control trajectory
-###### ▪️`scripts/check_moveit_servo_running.py`
+###### 🔸`scripts/check_moveit_servo_running.py`
 A script used by the launch file to ensure MoveIt! Servo has completed setup and real-time control procedure can proceed.
 #### ➥ Combined Robot System
-###### ▪️`combined_control.launch.py`
+###### 🔸`combined_control.launch.py`
 The primary launch file to run the combined system (currently runs the tilted circle trajectory). Takes some time to set up, once it is finished it runs. Similar the live_control.launch.py but doesn't reset controller type or return to home position beforehand.
 
 ## 🔹rigid_control
@@ -187,15 +187,15 @@ Package with code that controls the UR10e rigid robot.
 ###### 🔸`scripts/real_time_control.py` & `scripts/real_time_publisher.py`
 The ROS2 nodes required to run real-time cartesian motion as launched by the launched file.
 The control node uses MoveIt! servo to move towards the published cartesian coordinate from the publisher node. The publisher node also applies a TF to the desired coordinates. The desired coordinates should be from the qualysis frame, and the TF in the publisher will apply changes to that to move the robot accurately to the qualysis coordinates. Must ensure that the axes defined on the robot and qualysis align for this (+ve x-axis faces towards the wave generator and z-axis faces upwards)
-###### ▪️`scripts/move_to_home.py` & `scripts/move_to_lab_safe.py`
+###### 🔸`scripts/move_to_home.py` & `scripts/move_to_lab_safe.py`
 Two scripts that use `scaled_joint_trajectory_controller` to move robot to specified joint configuration. `move_to_home.py` is similar to the actual home position of the robot, but slightly bend at the elbow to ensure trajectory planning is more consistent and goes towards the camera system. `move_to_lab_safe.py` is also a pre-configured pose that brings the end effector to a position in the camera workspace.
-###### ▪️`scripts/rtde_move_to_lab_safe.py` & `scripts/rtde_triangle_rounded.py`
+###### 🔸`scripts/rtde_move_to_lab_safe.py` & `scripts/rtde_triangle_rounded.py`
 Scripts that use RTDE control to move the robot. `rtde_triangle_rounded.py` is a simple triangular movement demo with rounded corners. The motion is very consistent and smooth, with the ability to plan cartesian trajectories with rounded corners, however it is **not ROS2 compatible**. Running these scripts and then trying to run ROS2-based robot controls will result in the robot not moving (must restart the UR driver).
-###### ▪️`scripts/test_cartesian_velocity_control.py`
+###### 🔸`scripts/test_cartesian_velocity_control.py`
 An old node used to test and verify MoveIt! Servo functionality.
-###### ▪️`scripts/test_motion.py`
+###### 🔸`scripts/test_motion.py`
 The first script in this repo, an old node runs three simple joint configurations to test movement and general robot connection.
-###### ▪️`src/moveit_trajectory_demo.cpp`
+###### 🔸`src/moveit_trajectory_demo.cpp`
 An old node used for experimenting spline paths in cartesian coordinates using interpolation.
 
 ## 🔹soft_control
@@ -206,6 +206,27 @@ A simple demo to move the soro in a circular trajectory
 Automated data collection script. Moves the soro in circles of varying sizes, with 10 points in each circle. Saves the coordinates as seen in qualysis to a csv AFTER FULL TRAJECTORY IS COMPLETE. Ensure robot is in the fully upright (neutral) position and the end effector is a defined rigid body in QTM working with qualybefore running this script
 ###### 🔸`scripts/run_model.py`
 Runs the model to move the robot to a desired (X, Y) position. Must be run with venv active.
+
+## 🔹combined_control
+Package with code that controls the combined system.
+###### 🔸`models folder`
+Contains many models that have been trained and tested. The main models that are used (since we no longer use previous servos for predictions) is servo_prediction_no_prev and z_prediction.
+###### 🔸`scripts/sample_trajectorycombined.py`
+Not useful script as we use separate pub and sub nodes to move to specified trajectories in real time now.
+###### 🔸`scripts/data_collection.py`
+The data collection script to collect data for the combined system. Must be ran with qualysis. Each run does 10 twists at a specified TCP orientation along a circle plane. The orientation should be changed after each run (circle split into 12 sections, just change the multiplication on line 37 to something between 0 to 12, although 0 and 6 are just straight up or straight down and don't need all 10 twists ran). Upon ending the run the csv file will append the data (servo values, gravity vectors, quaternion TCP orientation, etc).
+###### 🔸`scripts/combined_circle_trajectory_publisher.py, scripts/combined_triangle_trajectory_publisher.py, scripts/combined_square_trajectory_publisher.py, scripts/combined_infinity_trajectory_publisher.py```
+Publish a trajectory for the combined system to follow (a tilted shape, either circle, triangle, square or a set of curves). This is one of the two components that MUST RUN for the combined system to move. It is ran in the launch file that in 'system_bringup' package that runs the combined system. Should be ran AFTER the subscriber node (explained in the next point) is started, which is also started by the launch file.
+###### 🔸`scripts/combined_trajectory_follower.py`
+The subscriber that runs the models and MoveIt! servo control of the combined system. MUST RUN for the combined system to move and also gets ran by the launch file. Below is a point form explanation on the steps that can be taken to run the combined system with the titled circle trajectory without using the launch file:
+
+- Source the virtual environment in ros2_ws: `source .venv/bin/activate`
+- Start the ur_driver (after this you may start the 'external control' program on the teach pendant): `ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true `
+- Start moveit: `ros2 launch ur_moveit_config ur_moveit.launch.py ur_type:=ur10e launch_servo:=true launch_rviz:=false`
+- Switch controller type: `ros2 control switch_controllers --deactivate scaled_joint_trajectory_controller --activate forward_position_controller`
+- Switch servo command type: `ros2 service call /servo_node/switch_command_type moveit_msgs/srv/ServoCommandType "{command_type: 1}"`
+- Start the combined trajectory follower: `ros2 run combined_control combined_trajectory_follower.py`
+- Start the circle trajectory publisher: `ros2 run combined_control combined_circle_trajectory_publisher.py`
 
 ## 🔹useful_scripts
 Package with code that has many useful python scripts (can be just ran with Python3) for data modification and plotting. Be sure to source the ros2_ws virtual environment before running any of the scripts as it has the required libraries.
