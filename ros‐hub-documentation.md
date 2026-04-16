@@ -148,6 +148,8 @@ The second model predicts the z value (the length) of the soft robot from the TC
 Using these two models the system is able to work. The rigid robot moves its TCP toward the goal position, while making its TCP align its z-axis with the goal point. As it changes orientation, the soft robot adjusts to the gravity to maintain its x-y position at (0, 0) relative to the TCP using the first model. At the same time, the second model is running to predict the distance from the TCP to the tip of the soft robot, and maintains this distance from the goal point at the TCP using the second model.
 
 The models can be found in the combined_control package in the models folder. There are many models there, and the servo_prediction_x models (1-5) all include the previous servo value models. servo_prediction_no_prev is the currently used model that is better for the system. The z_prediction model contains the second model (for length prediction) and is also currently used.
+
+The training_data folder contains data used to train the system. The 'soro' subfolder is not useful anymore. The 'combined' folder contains a lot of 'augmented' data which has data with previous servo values (we do not use this anymore). The regular 'combined_data.csv' file contains the data that the combined system is trained on, using the 'data_collection.py' script in the combined_control package.
 ***
 
 # 📹 ros2bag_recordings (folder in ros2_ws)
