@@ -108,7 +108,7 @@ After building your workspace with the ros-hub resources and sourcing as needed,
 4. Run the script you need (this may later be updated to final functionality when completed). For example, run `ros2 run soft_control run_model.py`. This uses old models trained for the soft robot that are in the soft_control package that are not useful for the combined system anymore.
 ***
 # ✅ Running the Combined Robot System
-After building your workspace with the ros-hub resources and sourcing as needed, follow these steps. These steps are the same as the soft robot system setup above:  
+After building your workspace with the ros-hub resources and sourcing as needed, follow these steps.
 
 1. Run docker connection
     ```bash
@@ -126,27 +126,36 @@ After building your workspace with the ros-hub resources and sourcing as needed,
     ```bash
     source .venv/bin/activate
     ```
-    
+
 4. Turn on teach pendant, wait for startup, turn on the robot and release brakes  
 5. Run UR driver: 
     ```bash
     ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.57.101 launch_rviz:=true  
-    ```
-
-#### ➥ Run on URSim
-1. Run URSim: 
+ 6. Run the launch file: 
     ```bash
-    ros2 run ur_client_library start_ursim.sh -m ur10e
+    ros2 launch system_bringup combined_control.launch.py 
     ```
-2. Run UR driver: 
-    ```bash
-    ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur10e robot_ip:=192.168.56.101 launch_rviz:=true
+The launch file works similar to the rigid_control launch file with less setup and movement to the home position. It needs some time upon running because it needs to set up the models, etc.
 
 
 # 🧬 Model Details (for Combined Control)
-The model being run for the yellow soro (3 servos) can be found in **soft_control/models/model.pth**.
-The notebook code that was used to train the model (done externally on Colab) can be found in **ADD HERE**. ⚠️
-The model takes in two inputs (X, Y) as the goal position. The data used in training for these coordinates is based on the neutral position of the yellow soro end effector (defined as a rigid body in QTM), where fully upright is (0, 0). The model outputs a tensor of 3 values for the servo PWM signals. Index 0, 2, and 4 in the in the ROS2 servo_msgs vector (used to control the servo motors) are populated by the output of the model. The other 9 indices of the servo message can be set to 0 or any other value as they are not used.
+There are two models used for the combined system. 
+
+The first model returns the required servo values for a desired relative X and Y coordinates. It takes in five inputs: (X, Y) as the goal position, and the x, y, z components of the relative gravity vector (can be obtained from the TCP of the rigid robot the soft robot is mounted on). The model outputs a tensor of 3 values for the servo PWM signals. Index 0, 2, and 4 in the in the ROS2 servo_msgs vector (used to control the servo motors) are populated by the output of the model. The other 9 indices of the servo message can be set to 0 or any other value as they are not used. Some of the old models that can be found in the workspace have an additional three inputs- the previous servo values. This is used only in previous iterations of the project to deal with special cases involving z positioning but is no longer needed and this makes the system more jittery and less accurate.
+
+The second model predicts the z value (the length) of the soft robot from the TCP of the rigid robot. The inputs are the three current servo values and the relative gravity vector as well. 
+
+Using these two models the system is able to work. The rigid robot moves its TCP toward the goal position, while making its TCP align its z-axis with the goal point. As it changes orientation, the soft robot adjusts to the gravity to maintain its x-y position at (0, 0) relative to the TCP using the first model. At the same time, the second model is running to predict the distance from the TCP to the tip of the soft robot, and maintains this distance from the goal point at the TCP using the second model.
+
+The models can be found in the combined_control package in the models folder. There are many models there, and the servo_prediction_x models (1-5) all include the previous servo value models. servo_prediction_no_prev is the currently used model that is better for the system. The z_prediction model contains the second model (for length prediction) and is also currently used.
+***
+
+# 📹 ros2bag_recordings (folder in ros2_ws)
+This stores ros bag recordings. Any ros bag recordings should be ran from ros2_ws/ros2bag_recordings to maintain structure and organization. The 'tilted_circle' text file explains what the titled circle folders are recordings of. The simulation folders are recordings ran from ur_sim rather than the physical robot for testing purposes and are not very useful anymore. They were just used to check the smoothness of the system without running the physical system. The topics recorded for the physical system are as follows:
+- /real_time_combined_control/goal_position
+- /bens_soro/odometry_naive
+- /teensy_hub/servo_pos
+- /servo_node/delta_twist_cmds
 
 ***
 # 📂 ros-hub Packages Structure
@@ -171,7 +180,7 @@ The primary launch file to run rigid robot real time control trajectory
 A script used by the launch file to ensure MoveIt! Servo has completed setup and real-time control procedure can proceed.
 #### ➥ Combined Robot System
 ###### ▪️`combined_control.launch.py`
-The primary launch file to run the combined system (currently runs the titled circle trajectory). Takes some time to set up, once it is finished it runs. Similar the live_control.launch.py but doesn't reset controller type or return to home position beforehand.
+The primary launch file to run the combined system (currently runs the tilted circle trajectory). Takes some time to set up, once it is finished it runs. Similar the live_control.launch.py but doesn't reset controller type or return to home position beforehand.
 
 ## 🔹rigid_control
 Package with code that controls the UR10e rigid robot.
@@ -197,6 +206,20 @@ A simple demo to move the soro in a circular trajectory
 Automated data collection script. Moves the soro in circles of varying sizes, with 10 points in each circle. Saves the coordinates as seen in qualysis to a csv AFTER FULL TRAJECTORY IS COMPLETE. Ensure robot is in the fully upright (neutral) position and the end effector is a defined rigid body in QTM working with qualybefore running this script
 ###### 🔸`scripts/run_model.py`
 Runs the model to move the robot to a desired (X, Y) position. Must be run with venv active.
+
+## 🔹useful_scripts
+Package with code that has many useful python scripts (can be just ran with Python3) for data modification and plotting. Be sure to source the ros2_ws virtual environment before running any of the scripts as it has the required libraries.
+###### 🔸`/combined_validation_plotter`
+This is used to plot the validation results after training a model using a notebook (the validation results CSV is created during the training process, see information on the training scripts in "❗❗❗")
+###### 🔸`/data_cleanup`
+This is used to clean the csv data file provided by removing duplicate lines. This was useful when collecting data for the models with qualysis since the cameras could not always capture every orientation with their positions.
+###### 🔸`/prev_servo_dataset_creator`
+This is used to augment training data by adding previous servo values (a custom amount and range) to each line of data for the combined system and creates a new csv file
+###### 🔸`/ros2_bag_plotter`
+This contains codes that plot rosbag files. It uses only the .mcap files (from the rosbag recordings in the ros2bag_recordings folder in ros2_ws).
+###### 🔸`/soro_validation_plotter`
+Used to plot validation results after training the soft robot models (not for combined system). No longer useful.
+
 
 ***
 # 💡Useful Notes and Commands
