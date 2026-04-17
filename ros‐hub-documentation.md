@@ -150,6 +150,8 @@ Using these two models the system is able to work. The rigid robot moves its TCP
 The models can be found in the combined_control package in the models folder. There are many models there, and the servo_prediction_x models (1-5) all include the previous servo value models. servo_prediction_no_prev is the currently used model that is better for the system. The z_prediction model contains the second model (for length prediction) and is also currently used.
 
 The training_data folder contains data used to train the system. The 'soro' subfolder is not useful anymore. The 'combined' folder contains a lot of 'augmented' data which has data with previous servo values (we do not use this anymore). The regular 'combined_data.csv' file contains the data that the combined system is trained on, using the 'data_collection.py' script in the combined_control package.
+
+The actual training notebooks can be found in the 'model_training_scripts' folder in the src directory. One file is used to train the servo value prediction model and the other is used to train the z prediction. Both can use the same dataset in training.
 ***
 
 # 📹 ros2bag_recordings (folder in ros2_ws)
@@ -233,7 +235,7 @@ The subscriber that runs the models and MoveIt! servo control of the combined sy
 ## 🔹useful_scripts
 Package with code that has many useful python scripts (can be just ran with Python3) for data modification and plotting. Be sure to source the ros2_ws virtual environment before running any of the scripts as it has the required libraries.
 ###### 🔸`/combined_validation_plotter`
-This is used to plot the validation results after training a model using a notebook (the validation results CSV is created during the training process, see information on the training scripts in "❗❗❗")
+This is used to plot the validation results after training a model using a notebook (the validation results CSV is created during the training process)
 ###### 🔸`/data_cleanup`
 This is used to clean the csv data file provided by removing duplicate lines. This was useful when collecting data for the models with qualysis since the cameras could not always capture every orientation with their positions.
 ###### 🔸`/prev_servo_dataset_creator`
