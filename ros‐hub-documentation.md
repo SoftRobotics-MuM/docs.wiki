@@ -160,6 +160,10 @@ This stores ros bag recordings. Any ros bag recordings should be ran from ros2_w
 - /bens_soro/odometry_naive
 - /teensy_hub/servo_pos
 - /servo_node/delta_twist_cmds
+The ros2 bag recordings with 'final' in its name are the final recordings that may be useful for analysis or something.
+
+
+
 
 ***
 # 📂 ros-hub Packages Structure
