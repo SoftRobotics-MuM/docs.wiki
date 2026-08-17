@@ -13,6 +13,10 @@
 
 # Manufacturing
 ## Printing
+* Folder structure: ... (casting mold, core, positive robot model, platform...)
+* naming system 
+* Inventor format!
+* Inventor version: 
 
 ## Casting
 * incl. tendons and tendon guides, circuit boards, marker monuts, etc.
